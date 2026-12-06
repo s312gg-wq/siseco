@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SisEco — Teoría de la TIR</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 28px auto; padding: 0 16px; background: #f1f5f9; color: #0f172a; }
+    header h1 { margin: 0 0 6px 0; color: #1e3a8a; }
+    header p { margin: 0 0 16px 0; color: #475569; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+    h2 { margin-top: 0; color: #1e3a8a; font-size: 19px; }
+    p, li { color: #334155; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SisEco — Teoría de la TIR</h1>
+    <p>Conceptos clave en lenguaje sencillo para entender y defender tus resultados.</p>
+  </header>
+
+  {% include "evaluador/menu.html" %}
+
+  <div class="card">
+    <h2>1. ¿Qué es la TIR y para qué sirve?</h2>
+    <p>
+      La <strong>Tasa Interna de Retorno (TIR)</strong> es el porcentaje de rendimiento anual (o por periodo) que genera una inversión al igualar su <strong>Valor Actual Neto (VAN) a cero</strong>. Sirve para saber qué tan rentable es un proyecto y compararlo contra lo mínimo que esperas ganar.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>2. ¿Cómo se usa frente a la TMAR?</h2>
+    <ul>
+      <li><strong>TMAR (Tasa Mínima Aceptable de Retorno):</strong> es el rendimiento mínimo que exige quien invierte (por su costo de oportunidad y riesgo).</li>
+      <li><strong>Si TIR &ge; TMAR:</strong> el proyecto rinde igual o más que lo mínimo exigido &rarr; <strong>Conviene invertir</strong>.</li>
+      <li><strong>Si TIR &lt; TMAR:</strong> el proyecto rinde menos que lo mínimo exigido &rarr; <strong>No conviene</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. ¿Cómo identificar flujos simples vs. mixtos/complejos?</h2>
+    <ul>
+      <li><strong>Flujo simple:</strong> tiene <strong>un solo cambio de signo</strong> (por ejemplo, inversión negativa al inicio y luego ingresos positivos). Tiene una única TIR clara.</li>
+      <li><strong>Flujo mixto o complejo:</strong> tiene <strong>dos o más cambios de signo</strong> (por ejemplo, pierde o invierte de nuevo en años intermedios). Puede arrojar más de una tasa $i^*$, por lo que conviene revisar el VAN a la TMAR.</li>
+    </ul>
+  </div>
+</body>
+</html>

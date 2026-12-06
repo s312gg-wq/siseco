@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SisEco — Resolver Ejercicio con IA</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 28px auto; padding: 0 16px; background: #f1f5f9; color: #0f172a; }
+    header h1 { margin: 0 0 6px 0; color: #1e3a8a; }
+    header p { margin: 0 0 16px 0; color: #475569; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .btn-primario { margin-top: 14px; padding: 11px 20px; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; }
+    .btn-primario:hover { background: #1e40af; }
+    .aviso { background: #fef9c3; border: 1px solid #fde047; color: #854d0e; padding: 12px 14px; border-radius: 8px; margin-top: 14px; }
+    .error { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 14px; border-radius: 8px; margin-top: 14px; }
+    .respuesta { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-top: 16px; white-space: pre-line; line-height: 1.55; color: #1e293b; }
+    .estado-api { font-size: 13px; margin-bottom: 12px; color: #475569; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SisEco — Resolver Ejercicio con IA</h1>
+    <p>Sube una foto del enunciado o tabla de un ejercicio para extraer los datos y explicarlo paso a paso.</p>
+  </header>
+
+  {% include "evaluador/menu.html" %}
+
+  <div class="card">
+    <div class="estado-api">
+      Estado de API Key:
+      {% if api_configurada %}
+        <strong style="color: #15803d;">Configurada en el entorno</strong>
+      {% else %}
+        <strong style="color: #b91c1c;">No detectada (revisa GEMINI_API_KEY)</strong>
+      {% endif %}
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="imagen" style="display: block; font-weight: 600; margin-bottom: 8px;">
+        Selecciona una imagen del ejercicio (JPG o PNG)
+      </label>
+      <input id="imagen" name="imagen" type="file" accept="image/*" required />
+      <div>
+        <button type="submit" class="btn-primario">Resolver imagen con IA</button>
+      </div>
+    </form>
+
+    {% if error_ia %}
+      <div class="error">{{ error_ia }}</div>
+    {% endif %}
+
+    {% if respuesta_ia %}
+      <h3 style="margin-top: 20px; margin-bottom: 6px; color: #1e3a8a;">Resolución paso a paso</h3>
+      <div class="respuesta">{{ respuesta_ia }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>

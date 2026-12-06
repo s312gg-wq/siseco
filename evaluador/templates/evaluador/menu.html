@@ -1,0 +1,8 @@
+<nav style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;">
+  <a href="{% url 'calcular_tir' %}" style="padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; {% if seccion == 'calcular' %}background: #1d4ed8; color: #ffffff;{% else %}background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1;{% endif %}">
+    Calcular TIR
+  </a>
+  <a href="{% url 'teoria' %}" style="padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; {% if seccion == 'teoria' %}background: #1d4ed8; color: #ffffff;{% else %}background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1;{% endif %}">
+    Teoría
+  </a>
+</nav>

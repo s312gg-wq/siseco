@@ -2,72 +2,123 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>SisEco — Calcular TIR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SisEco — Calculadora Interactiva TIR</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 820px; margin: 30px auto; padding: 0 16px; background: #f5f7fa; color: #1f2937; }
-    .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
-    button { margin-top: 14px; padding: 10px 18px; background: #1d4ed8; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    button:hover { background: #1e40af; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
-    th { background: #f1f5f9; }
-    .ok { color: #15803d; font-weight: bold; }
-    .no { color: #b91c1c; font-weight: bold; }
-    .error { color: #b91c1c; background: #fef2f2; padding: 10px; border-radius: 6px; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 28px auto; padding: 0 16px; background: #f1f5f9; color: #0f172a; }
+    header { margin-bottom: 20px; }
+    header h1 { margin: 0 0 6px 0; color: #1e3a8a; }
+    header p { margin: 0; color: #475569; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600; color: #334155; }
+    .tab-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .ejemplos { background: #eff6ff; border: 1px dashed #93c5fd; padding: 12px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ejemplos span { font-size: 13px; font-weight: 600; color: #1e40af; }
+    .btn-mini { padding: 6px 12px; font-size: 13px; background: #ffffff; border: 1px solid #93c5fd; color: #1d4ed8; border-radius: 6px; cursor: pointer; }
+    .btn-mini:hover { background: #dbeafe; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .ayuda { font-size: 12px; color: #64748b; margin-top: 2px; }
+    input[type="number"] { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    .btn-primario { margin-top: 16px; padding: 12px 22px; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; }
+    .btn-primario:hover { background: #1e40af; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 12px; text-align: left; }
+    th { background: #f8fafc; font-size: 13px; color: #475569; }
+    .veredicto { padding: 14px 16px; border-radius: 8px; font-weight: 600; margin: 14px 0; font-size: 16px; }
+    .veredicto.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .veredicto.no { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .paso { border-left: 3px solid #2563eb; padding-left: 12px; margin-bottom: 12px; }
+    .paso h4 { margin: 0 0 4px 0; color: #1e3a8a; }
+    .paso p { margin: 0; font-size: 14px; color: #334155; }
+    .ecuacion { background: #f8fafc; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 13px; overflow-x: auto; margin-top: 6px; border: 1px solid #e2e8f0; }
+    .error { color: #991b1b; background: #fee2e2; padding: 12px; border-radius: 8px; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
-  <h1>Calculadora TIR — SisEco</h1>
+  <header>
+    <h1>SisEco — Calculadora Interactiva de TIR</h1>
+    <p>Evalúa si un proyecto es rentable comparando su Tasa Interna de Retorno (TIR) frente a la TMAR.</p>
+  </header>
+
+{% include "evaluador/menu.html" %}
 
   <div class="card">
-    <form method="post">
-      {% csrf_token %}
-      <label for="modo">Modo de ingreso</label>
-      <select id="modo" name="modo" onchange="alternarModo()">
-        <option value="parametros" {% if valores.modo == "parametros" %}selected{% endif %}>Por parámetros del proyecto (P, A, G, VS, n)</option>
-        <option value="flujos" {% if valores.modo == "flujos" %}selected{% endif %}>Por flujos directos (F0, F1, ..., Fn)</option>
-      </select>
+    <div class="ejemplos">
+      <span>Probar ejemplo rápido:</span>
+      <button type="button" class="btn-mini" onclick="cargarEjemploNegocio()">1. Negocio con gradiente ($35 000)</button>
+      <button type="button" class="btn-mini" onclick="cargarEjemploTablaSimple()">2. Proyecto simple por tabla (B)</button>
+      <button type="button" class="btn-mini" onclick="cargarEjemploMixto()">3. Flujo mixto / varias tasas (Z)</button>
+    </div>
 
-      <div id="bloque-parametros" class="grid" style="margin-top: 12px;">
+    <div class="tabs">
+      <button type="button" id="tab-parametros" class="tab-btn active" onclick="cambiarModo('parametros')">1. Por datos del problema (P, A, G, VS, n)</button>
+      <button type="button" id="tab-flujos" class="tab-btn" onclick="cambiarModo('flujos')">2. Por tabla año a año (F0, F1...)</button>
+    </div>
+
+    <form method="post" id="form-tir" onsubmit="prepararEnvio()">
+      {% csrf_token %}
+      <input type="hidden" id="modo" name="modo" value="{{ valores.modo }}" />
+      <input type="hidden" id="flujos_texto" name="flujos_texto" value="{{ valores.flujos_texto }}" />
+
+      <!-- MODO 1: PARAMETROS -->
+      <div id="bloque-parametros" class="grid">
         <div>
           <label for="inversion">Inversión inicial (P)</label>
           <input id="inversion" name="inversion" type="number" step="any" value="{{ valores.inversion }}" />
+          <div class="ayuda">Monto que se invierte al inicio (año 0).</div>
         </div>
         <div>
-          <label for="ingreso_base">Ingreso / beneficio base anual (A)</label>
+          <label for="ingreso_base">Ingreso neto del año 1 (A)</label>
           <input id="ingreso_base" name="ingreso_base" type="number" step="any" value="{{ valores.ingreso_base }}" />
+          <div class="ayuda">Ganancia o flujo neto del primer año.</div>
         </div>
         <div>
-          <label for="gradiente">Gradiente anual (G)</label>
+          <label for="gradiente">Incremento anual / Gradiente (G)</label>
           <input id="gradiente" name="gradiente" type="number" step="any" value="{{ valores.gradiente }}" />
+          <div class="ayuda">Cuánto sube (o baja) cada año. Pon 0 si es fijo.</div>
         </div>
         <div>
           <label for="salvamento">Valor de salvamento (VS)</label>
           <input id="salvamento" name="salvamento" type="number" step="any" value="{{ valores.salvamento }}" />
+          <div class="ayuda">Valor de venta de activos al final. Pon 0 si no hay.</div>
         </div>
         <div>
-          <label for="n_anios">Años / periodos (n)</label>
-          <input id="n_anios" name="n_anios" type="number" step="1" value="{{ valores.n_anios }}" />
+          <label for="n_anios">Duración del proyecto (n años)</label>
+          <input id="n_anios" name="n_anios" type="number" step="1" min="1" value="{{ valores.n_anios }}" />
         </div>
         <div>
-          <label for="tmar">TMAR (%)</label>
-          <input id="tmar" name="tmar" type="number" step="any" value="{{ valores.tmar }}" required />
+          <label for="tmar_param">TMAR (% anual)</label>
+          <input id="tmar_param" name="tmar" type="number" step="any" value="{{ valores.tmar }}" required />
+          <div class="ayuda">Tasa mínima aceptable que exige el inversionista.</div>
         </div>
       </div>
 
-      <div id="bloque-flujos" style="margin-top: 12px; display: none;">
-        <label for="flujos_texto">Flujos separados por coma (desde n = 0)</label>
-        <input id="flujos_texto" name="flujos_texto" type="text" value="{{ valores.flujos_texto }}" />
-        <div style="margin-top: 12px;">
-          <label for="tmar_flujos">TMAR (%)</label>
+      <!-- MODO 2: TABLA INTERACTIVA -->
+      <div id="bloque-flujos" style="display: none;">
+        <div style="max-width: 260px; margin-bottom: 12px;">
+          <label for="tmar_flujos">TMAR (% anual)</label>
           <input id="tmar_flujos" name="tmar" type="number" step="any" value="{{ valores.tmar }}" />
         </div>
+
+        <table id="tabla-editable">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Periodo (n)</th>
+              <th>Flujo neto ($)&nbsp;<span style="font-weight: normal; color: #64748b;">(negativo = salida/inversión, positivo = ingreso)</span></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla"></tbody>
+        </table>
+
+        <div style="margin-top: 10px; display: flex; gap: 8px;">
+          <button type="button" class="btn-mini" onclick="agregarFila()">+ Agregar periodo</button>
+          <button type="button" class="btn-mini" onclick="quitarFila()">- Quitar último</button>
+        </div>
       </div>
 
-      <button type="submit">Calcular TIR</button>
+      <button type="submit" class="btn-primario">Resolver y explicar paso a paso</button>
     </form>
   </div>
 
@@ -77,47 +128,157 @@
 
   {% if resultado %}
     <div class="card">
-      <h2>Resultado</h2>
-      <p><strong>Tipo de flujo:</strong> {{ resultado.clasificacion.tipo }} ({{ resultado.clasificacion.cambios_signo }} cambio(s) de signo)</p>
-      <p><strong>TIR principal:</strong> {% if resultado.tir_principal is not None %}{{ resultado.tir_principal }}%{% else %}No encontrada{% endif %}</p>
-      <p><strong>VAN a TMAR ({{ resultado.tmar_pct }}%):</strong> {{ resultado.van_tmar }}</p>
-      <p class="{% if resultado.conviene %}ok{% else %}no{% endif %}">{{ resultado.decision }}</p>
+      <h2 style="margin-top: 0; color: #1e3a8a;">Resultado y Explicación Paso a Paso</h2>
 
-      <h3>Flujos por periodo</h3>
-      <table>
-        <thead>
-          <tr><th>Periodo (n)</th><th>Flujo</th></tr>
-        </thead>
-        <tbody>
-          {% for fila in resultado.tabla_flujos %}
-            <tr><td>{{ fila.periodo }}</td><td>{{ fila.flujo }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="veredicto {% if resultado.conviene %}ok{% else %}no{% endif %}">
+        {{ resultado.decision }}
+      </div>
+
+      <div class="paso">
+        <h4>Paso 1: Tabla de flujos de efectivo</h4>
+        <p>Se ordenan las entradas (+) y salidas (-) de dinero desde el momento inicial (n = 0) hasta el final:</p>
+        <table>
+          <thead>
+            <tr><th>Periodo (n)</th><th>Flujo neto ($)</th><th>Signo</th></tr>
+          </thead>
+          <tbody>
+            {% for fila in resultado.tabla_flujos %}
+              <tr>
+                <td><strong>{{ fila.periodo }}</strong></td>
+                <td>{{ fila.flujo }}</td>
+                <td>{% if fila.flujo < 0 %}Salida (-){% elif fila.flujo > 0 %}Entrada (+){% else %}Neutro (0){% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paso">
+        <h4>Paso 2: Clasificación del flujo (Regla de signos)</h4>
+        <p>
+          Se cuentan los cambios de signo en la serie de flujos: hay <strong>{{ resultado.clasificacion.cambios_signo }} cambio(s) de signo</strong>.
+          Por lo tanto, es un proyecto <strong>{{ resultado.clasificacion.tipo }}</strong>
+          {% if resultado.clasificacion.tipo == "Simple" %}
+            (garantiza una única TIR positiva o real).
+          {% else %}
+            (puede tener hasta {{ resultado.clasificacion.cambios_signo }} tasas posibles i*; se valida con el VAN a la TMAR).
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="paso">
+        <h4>Paso 3: Ecuación de equilibrio (VAN = 0) y cálculo de la TIR</h4>
+        <p>La TIR (i*) es la tasa que hace que el Valor Actual Neto de todos los flujos sea igual a cero:</p>
+        <div class="ecuacion">
+          0 = {% for fila in resultado.tabla_flujos %}{% if not forloop.first %} + {% endif %}({{ fila.flujo }}) / (1 + i*)^{{ fila.periodo }}{% endfor %}
+        </div>
+        <p style="margin-top: 8px;">
+          <strong>TIR encontrada:</strong>
+          {% if resultado.raices_pct %}
+            {% for r in resultado.raices_pct %}{{ r }}%{% if not forloop.last %}, {% endif %}{% endfor %}
+          {% else %}
+            No existe raíz real en el rango evaluado.
+          {% endif %}
+          &nbsp;|&nbsp; <strong>VAN evaluado a la TMAR ({{ resultado.tmar_pct }}%):</strong> $ {{ resultado.van_tmar }}
+        </p>
+      </div>
+
+      <div class="paso">
+        <h4>Paso 4: Criterio de decisión económica</h4>
+        <p>
+          Si <strong>TIR &ge; TMAR</strong> (y el VAN a la TMAR es mayor o igual a 0), el proyecto rinde más que el mínimo exigido y <strong>se acepta</strong>.
+          En caso contrario, <strong>se rechaza</strong>.
+        </p>
+      </div>
     </div>
   {% endif %}
 
   <script>
-    function alternarModo() {
-      const modo = document.getElementById("modo").value;
+    function renderizarTablaDesdeTexto(texto) {
+      const cuerpo = document.getElementById("cuerpo-tabla");
+      cuerpo.innerHTML = "";
+      const valores = texto.split(",").map(v => v.trim()).filter(v => v !== "");
+      const lista = valores.length >= 2 ? valores : ["-1000", "400", "400", "800"];
+      lista.forEach((val, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>Año ${idx}</strong></td><td><input type="number" step="any" class="celda-flujo" value="${val}" required /></td>`;
+        cuerpo.appendChild(tr);
+      });
+    }
+
+    function agregarFila() {
+      const cuerpo = document.getElementById("cuerpo-tabla");
+      const idx = cuerpo.children.length;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><strong>Año ${idx}</strong></td><td><input type="number" step="any" class="celda-flujo" value="0" required /></td>`;
+      cuerpo.appendChild(tr);
+    }
+
+    function quitarFila() {
+      const cuerpo = document.getElementById("cuerpo-tabla");
+      if (cuerpo.children.length > 2) {
+        cuerpo.removeChild(cuerpo.lastElementChild);
+      }
+    }
+
+    function cambiarModo(nuevoModo) {
+      document.getElementById("modo").value = nuevoModo;
       const paramDiv = document.getElementById("bloque-parametros");
       const flujosDiv = document.getElementById("bloque-flujos");
-      const tmarParam = document.getElementById("tmar");
+      const tmarParam = document.getElementById("tmar_param");
       const tmarFlujos = document.getElementById("tmar_flujos");
+      const tabParam = document.getElementById("tab-parametros");
+      const tabFlujos = document.getElementById("tab-flujos");
 
-      if (modo === "parametros") {
+      if (nuevoModo === "parametros") {
         paramDiv.style.display = "grid";
         flujosDiv.style.display = "none";
         tmarParam.disabled = false;
         tmarFlujos.disabled = true;
+        tabParam.classList.add("active");
+        tabFlujos.classList.remove("active");
       } else {
         paramDiv.style.display = "none";
         flujosDiv.style.display = "block";
         tmarParam.disabled = true;
         tmarFlujos.disabled = false;
+        tabParam.classList.remove("active");
+        tabFlujos.classList.add("active");
       }
     }
-    alternarModo();
+
+    function prepararEnvio() {
+      if (document.getElementById("modo").value === "flujos") {
+        const inputs = document.querySelectorAll(".celda-flujo");
+        const vals = Array.from(inputs).map(inp => inp.value || "0");
+        document.getElementById("flujos_texto").value = vals.join(", ");
+      }
+    }
+
+    function cargarEjemploNegocio() {
+      cambiarModo("parametros");
+      document.getElementById("inversion").value = "35000";
+      document.getElementById("ingreso_base").value = "7800";
+      document.getElementById("gradiente").value = "600";
+      document.getElementById("salvamento").value = "6000";
+      document.getElementById("n_anios").value = "5";
+      document.getElementById("tmar_param").value = "8";
+    }
+
+    function cargarEjemploTablaSimple() {
+      cambiarModo("flujos");
+      document.getElementById("tmar_flujos").value = "10";
+      renderizarTablaDesdeTexto("-1000, 400, 400, 800, 800");
+    }
+
+    function cargarEjemploMixto() {
+      cambiarModo("flujos");
+      document.getElementById("tmar_flujos").value = "13";
+      renderizarTablaDesdeTexto("-1000, 4100, -5580, 2520");
+    }
+
+    renderizarTablaDesdeTexto(document.getElementById("flujos_texto").value);
+    cambiarModo(document.getElementById("modo").value || "parametros");
   </script>
 </body>
 </html>
